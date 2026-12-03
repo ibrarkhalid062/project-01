@@ -145,6 +145,8 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.15; }
 .field label { font-size: 12px; font-weight: 600; }
 .field input, .field select, .field textarea { width: 100%; padding: 12px 13px; border: 1px solid #ddd7ce; border-radius: 0; background: white; color: var(--ink); }
 .field textarea { min-height: 92px; resize: vertical; }
+.field select { width: 100%; padding: 12px 13px; border: 1px solid #ddd7ce; background: white; color: var(--ink); }
+.field select:focus { outline: 1px solid var(--gold); border-color: var(--gold); }
 .field input:focus, .field select:focus, .field textarea:focus { outline: 1px solid var(--gold); border-color: var(--gold); }
 .checkout-summary { padding: 25px; background: var(--paper); }
 .checkout-summary h2 { margin-bottom: 20px; font-size: 26px; }
@@ -154,6 +156,11 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.15; }
 .payment-option { display: flex; gap: 10px; align-items: flex-start; margin-top: 20px; padding: 14px; border: 1px solid var(--line); font-size: 13px; }
 .payment-option input { margin-top: 5px; accent-color: var(--gold-dark); }
 .payment-option small { display: block; color: var(--muted); }
+.order-card { margin-bottom: 18px; padding: 24px; border: 1px solid var(--line); background: white; }
+.order-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
+.order-card-head h2 { margin: 4px 0 12px; font-size: 20px; }
+.order-card p { margin: 7px 0; }
+.order-items { display: flex; flex-direction: column; gap: 5px; padding: 12px 0; color: var(--muted); font-size: 13px; }
 .faq-item { padding: 21px 0; border-bottom: 1px solid var(--line); }
 .faq-item h2 { margin: 0 0 8px; font-family: var(--sans); font-size: 16px; font-weight: 600; }
 .faq-item p { margin: 0; color: var(--muted); }

@@ -152,7 +152,7 @@ function header() {
     <header class="site-header"><div class="nav-wrap">
       <a class="brand" href="index.html" aria-label="${BUSINESS.name} home"><span class="brand-mark">N</span><span class="brand-name">${BUSINESS.name}</span></a>
       <button class="mobile-menu" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
-      <nav class="nav-links" aria-label="Main navigation"><a href="shop.html">Shop all</a><a href="collections.html">Collections</a><a href="about.html">Our story</a><a href="delivery.html">Delivery</a><a href="contact.html">Contact</a></nav>
+      <nav class="nav-links" aria-label="Main navigation"><a href="shop.html">Shop all</a><a href="collections.html">Collections</a><a href="about.html">Our story</a><a href="delivery.html">Delivery</a><a href="orders.html">My orders</a><a href="contact.html">Contact</a></nav>
       <div class="nav-actions"><a class="account-link" href="contact.html">Need help?</a><a href="cart.html" aria-label="Shopping bag">Bag <span class="cart-count">0</span></a></div>
     </div></header>`;
 }
@@ -194,6 +194,28 @@ function readCart() {
 function writeCart(cart) {
   localStorage.setItem("noor-jewellery-cart", JSON.stringify(cart));
   updateCartCount();
+}
+
+function readOrders() {
+  try {
+    const data = JSON.parse(localStorage.getItem("noor-jewellery-orders") || "[]");
+    return Array.isArray(data) ? data : [];
+  } catch (error) {
+    console.error("Could not read in-app orders.", error);
+    return [];
+  }
+}
+
+function saveOrder(order) {
+  const orders = readOrders();
+  orders.unshift(order);
+  localStorage.setItem("noor-jewellery-orders", JSON.stringify(orders));
+}
+
+function makeOrderId() {
+  const stamp = Date.now().toString(36).toUpperCase();
+  const suffix = Math.floor(Math.random() * 1000).toString().padStart(3, "0");
+  return `NJ-${stamp}-${suffix}`;
 }
 
 function updateCartCount() {
@@ -282,21 +304,22 @@ function productPage() {
 function cartPage() {
   const rows = cartRows();
   if (!rows.length) return `<main>${pageHero("Your picks", "Your bag", "A good choice is only a click away.")}<section class="content-narrow"><div class="empty-state"><h2>Your bag is taking a little break.</h2><p>Find a piece that feels like you.</p><a class="button" href="shop.html">Explore jewellery</a></div></section></main>`;
-  return `<main>${pageHero("Almost yours", "Your bag", "Take one last look at your selected pieces.")}<section class="content-narrow">${rows.map(product => `<div class="cart-row"><img src="${imageUrl(product.image, 250)}" alt="${product.name}"><div><h3>${product.name}</h3><p>${product.category}${["Rings", "Toe Rings"].includes(product.category) ? ` · Size: ${product.selectedSize}` : ""} · Qty ${product.quantity}</p></div><strong class="row-price">${money(product.price * product.quantity)}</strong><button class="remove-item" data-remove="${product.id}" data-size="${product.selectedSize}" aria-label="Remove ${product.name}">Remove</button></div>`).join("")}<div class="cart-summary"><span>Subtotal</span><span>${money(cartSubtotal())}</span></div><p class="demo-note">Delivery cost, if applicable, will be confirmed with you on WhatsApp.</p><a class="button" href="checkout.html">Continue to delivery details</a></section></main>`;
+  return `<main>${pageHero("Almost yours", "Your bag", "Take one last look at your selected pieces.")}<section class="content-narrow">${rows.map(product => `<div class="cart-row"><img src="${imageUrl(product.image, 250)}" alt="${product.name}"><div><h3>${product.name}</h3><p>${product.category}${["Rings", "Toe Rings"].includes(product.category) ? ` · Size: ${product.selectedSize}` : ""} · Qty ${product.quantity}</p></div><strong class="row-price">${money(product.price * product.quantity)}</strong><button class="remove-item" data-remove="${product.id}" data-size="${product.selectedSize}" aria-label="Remove ${product.name}">Remove</button></div>`).join("")}<div class="cart-summary"><span>Subtotal</span><span>${money(cartSubtotal())}</span></div><p class="demo-note">Delivery cost, if applicable, will be confirmed by the store on WhatsApp.</p><a class="button" href="checkout.html">Continue to delivery details</a></section></main>`;
 }
 
 function checkoutPage() {
   const rows = cartRows();
   const subtotal = cartSubtotal();
-  return `<main>${pageHero("One more step", "Delivery details", "Share your details and we will help arrange your order.")}<section class="section"><div class="checkout-layout"><form class="form-card" id="checkout-form"><h2>Your details</h2><div class="form-grid">
+  return `<main>${pageHero("One more step", "Delivery details", "Share your details and place the order.")}<section class="section"><div class="checkout-layout"><form class="form-card" id="checkout-form"><h2>Your details</h2><div class="form-grid">
       <div class="field"><label for="customer-name">Full name *</label><input id="customer-name" name="name" autocomplete="name" required></div>
-      <div class="field"><label for="customer-phone">Mobile / WhatsApp number *</label><input id="customer-phone" name="phone" type="tel" autocomplete="tel" required></div>
+      <div class="field"><label for="customer-phone">Mobile number *</label><input id="customer-phone" name="phone" type="tel" autocomplete="tel" required></div>
       <div class="field field-full"><label for="customer-email">Email address *</label><input id="customer-email" name="email" type="email" autocomplete="email" required></div>
       <div class="field field-full"><label for="customer-address">Street address *</label><input id="customer-address" name="address" autocomplete="street-address" required></div>
       <div class="field"><label for="customer-city">City *</label><input id="customer-city" name="city" autocomplete="address-level2" required></div>
       <div class="field"><label for="customer-postal">Postal code</label><input id="customer-postal" name="postal" autocomplete="postal-code"></div>
+      <div class="field field-full"><label for="delivery-time">Preferred delivery time *</label><select id="delivery-time" name="deliveryTime" required><option value="" selected disabled>Select a delivery time</option><option value="9:00 AM - 12:00 PM">Morning — 9:00 AM to 12:00 PM</option><option value="12:00 PM - 3:00 PM">Afternoon — 12:00 PM to 3:00 PM</option><option value="3:00 PM - 6:00 PM">Late afternoon — 3:00 PM to 6:00 PM</option><option value="6:00 PM - 9:00 PM">Evening — 6:00 PM to 9:00 PM</option><option value="Any time">Any available time</option></select></div>
       <div class="field field-full"><label for="customer-notes">Delivery notes (optional)</label><textarea id="customer-notes" name="notes" placeholder="Landmark, preferred delivery time, or a note for us"></textarea></div>
-    </div><h2 style="margin-top:22px">Payment method</h2><label class="payment-option"><input type="radio" name="payment" value="cod" checked><span><strong>Cash on Delivery</strong><small>Pay when your order arrives.</small></span></label><label class="payment-option"><input type="radio" name="payment" value="card"><span><strong>Card Payment — 2% advance discount</strong><small>A secure card payment link will be shared before processing. Never send card details in chat.</small></span></label><label class="payment-option"><input type="radio" name="payment" value="jazzcash"><span><strong>JazzCash — 2% advance discount</strong><small>Send payment to JazzCash number 03045172547. After payment, send the screenshot to +92 304 5172547 on WhatsApp.</small></span></label><button class="button" type="submit" name="channel" value="whatsapp" style="width:100%;margin-top:22px">Send order request on WhatsApp</button><button class="button button-outline" type="submit" name="channel" value="email" style="width:100%;margin-top:10px">Prepare order email</button><p class="demo-note">WhatsApp opens a ready-to-send message. Email opens a draft in your email app.</p>
+    </div><h2 style="margin-top:22px">Payment method</h2><label class="payment-option"><input type="radio" name="payment" value="cod" checked><span><strong>Cash on Delivery</strong><small>Pay when your order arrives.</small></span></label><label class="payment-option"><input type="radio" name="payment" value="card"><span><strong>Card Payment — 2% advance discount</strong><small>The store will contact you about payment after receiving your WhatsApp order.</small></span></label><label class="payment-option"><input type="radio" name="payment" value="jazzcash"><span><strong>JazzCash — 2% advance discount</strong><small>The store will share payment instructions after receiving your WhatsApp order.</small></span></label><button class="button" type="submit" style="width:100%;margin-top:22px">Continue to WhatsApp</button><p class="demo-note">WhatsApp opens with your order details. Press Send in WhatsApp to place the order.</p>
     </form><aside class="checkout-summary"><h2>Order summary</h2>${rows.length ? rows.map(product => `<div class="summary-line"><span>${product.name}<br><small>${["Rings", "Toe Rings"].includes(product.category) ? `Size: ${product.selectedSize} · ` : ""}Qty ${product.quantity}</small></span><strong>${money(product.price * product.quantity)}</strong></div>`).join("") : `<p>Your bag is empty. <a class="text-link" href="shop.html">Shop jewellery</a></p>`}<div class="summary-line"><span>Subtotal</span><span id="checkout-subtotal">${money(subtotal)}</span></div><div class="summary-line" id="advance-discount-row" style="display:none"><span>Advance payment discount (2%)</span><span id="advance-discount">- Rs. 0</span></div><div class="summary-line summary-total"><span>Payable</span><span id="checkout-total">${money(subtotal)}</span></div><p class="demo-note">2% discount applies to Card Payment and JazzCash advance payments.</p></aside></div></section></main>`;
 }
 
@@ -309,19 +332,19 @@ function contactPage() {
 }
 
 function deliveryPage() {
-  return `<main>${pageHero("Good things are on their way", "Delivery information", "A clear delivery experience, from checkout to doorstep.")}<article class="content-narrow"><h2>Delivery areas and timing</h2><p>Delivery details shown here are placeholders for this demo. Typical delivery is estimated at 3–5 working days after the order is confirmed. Please confirm actual service areas, courier timelines and fees before publishing the store.</p><h2>Delivery charges</h2><p>Delivery charges, if any, will be confirmed with you before the order is accepted. The complimentary delivery threshold shown on the homepage is promotional demo copy and should be updated to match your actual policy.</p><h2>Need to update an order?</h2><p>Contact us as soon as possible by WhatsApp at <a class="text-link" href="https://wa.me/${BUSINESS.whatsapp}" target="_blank" rel="noopener">+92 304 5172547</a> or email <a class="text-link" href="mailto:${BUSINESS.email}">${BUSINESS.email}</a>.</p><a class="button" href="shop.html">Shop now</a></article></main>`;
+  return `<main>${pageHero("Good things are on their way", "Delivery information", "Choose a preferred delivery time during checkout.")}<article class="content-narrow"><h2>Delivery areas and timing</h2><p>Typical delivery is estimated at 3–5 working days after the order is confirmed. Customers can select a morning, afternoon or evening delivery slot at checkout.</p><h2>Delivery charges</h2><p>Delivery charges, if any, will be confirmed by the store after receiving your WhatsApp order.</p><h2>Place an order</h2><p>Checkout opens WhatsApp with your order details. Press Send to submit your request to the store. A delivery time is a preference and will be confirmed with the store.</p><a class="button" href="shop.html">Shop now</a></article></main>`;
 }
 
 function faqPage() {
   const faqs = [
-    ["How do I place an order?", "Add your favourite pieces to your bag, select “Continue to delivery details”, and submit the order request to WhatsApp. The store will confirm availability, delivery charges and payment before accepting the order."],
+    ["How do I place an order?", "Add your favourite pieces to your bag, select “Continue to delivery details”, fill in your details, and choose “Continue to WhatsApp”. Review the prepared message and press Send to submit your order."],
     ["What payment options are available?", "You can choose Cash on Delivery, Card Payment, or JazzCash. Card and JazzCash advance payments receive a 2% discount."],
-    ["How do I pay with JazzCash?", "Send the advance payment to JazzCash number 03045172547, then send the payment screenshot to +92 304 5172547 on WhatsApp."],
+    ["How do I pay with JazzCash?", "Choose JazzCash at checkout. The store will share payment instructions after receiving your WhatsApp order. Do not send payment details in chat."],
     ["How long does delivery take?", "The current demo estimate is 3–5 working days. Actual delivery time and areas served must be confirmed before the store goes live."],
     ["How do I care for my jewellery?", "Keep pieces dry, avoid perfume and harsh chemicals, and store them separately in a soft pouch. Refer to each product page for care notes."],
     ["How can I contact customer care?", `Message us on WhatsApp at +92 304 5172547 or email ${BUSINESS.email}.`]
   ];
-  return `<main>${pageHero("A few helpful answers", "Frequently asked questions", "Need anything else? We are one message away.")}<section class="content-narrow">${faqs.map(([question, answer]) => `<div class="faq-item"><h2>${question}</h2><p>${answer}</p></div>`).join("")}<p style="margin-top:25px"><a class="button" href="contact.html">Contact us</a></p></section></main>`;
+  return `<main>${pageHero("A few helpful answers", "Frequently asked questions", "Place your order through WhatsApp.")}<section class="content-narrow">${faqs.map(([question, answer]) => `<div class="faq-item"><h2>${question}</h2><p>${answer}</p></div>`).join("")}<p style="margin-top:25px"><a class="button" href="contact.html">Contact us</a></p></section></main>`;
 }
 
 function returnsPage() {
@@ -329,10 +352,18 @@ function returnsPage() {
 }
 
 function privacyPage() {
-  return `<main>${pageHero("Your details matter", "Privacy notice", "A clear notice for customers placing jewellery orders.")}<article class="content-narrow"><h2>What this website collects</h2><p>The checkout form asks for your name, phone, email, delivery address and order details. When you submit, those details are prepared for WhatsApp or email and are sent only after you confirm them in the chosen app.</p><h2>Card and JazzCash payments</h2><p>This website does not collect or store card numbers or JazzCash passwords. Card and JazzCash advance payments receive a 2% discount. For JazzCash, send the payment to 03045172547 and send the screenshot to +92 304 5172547 on WhatsApp. Card customers should only use a secure payment link shared by the store.</p><h2>Before launch</h2><p>Set out how your real store handles customer information, which service providers receive it, how long it is retained, and how customers can request help.</p><h2>Contact</h2><p>Questions about this policy? Email <a class="text-link" href="mailto:${BUSINESS.email}">${BUSINESS.email}</a>.</p></article></main>`;
+  return `<main>${pageHero("Your details matter", "Privacy notice", "A clear notice for customers placing jewellery orders.")}<article class="content-narrow"><h2>What this website collects</h2><p>The checkout form asks for your name, phone, email, delivery address, preferred delivery time and order details. When you choose to continue to WhatsApp, those details are included in a message for you to review and send to the store.</p><h2>Card and JazzCash payments</h2><p>This website does not collect or store card numbers or JazzCash passwords. Card and JazzCash advance payments receive a 2% discount.</p><h2>Order and customer records</h2><p>Order details are sent to the store only after you press Send in WhatsApp. Customers should not include bank or card details in the message.</p><h2>Contact</h2><p>Questions about this policy? Email <a class="text-link" href="mailto:${BUSINESS.email}">${BUSINESS.email}</a>.</p></article></main>`;
 }
 
-const renderers = { home: homePage, shop: shopPage, collections: collectionsPage, product: productPage, cart: cartPage, checkout: checkoutPage, about: aboutPage, contact: contactPage, delivery: deliveryPage, faq: faqPage, returns: returnsPage, privacy: privacyPage };
+function ordersPage() {
+  const orders = readOrders();
+  const cards = orders.length
+    ? orders.map(order => `<article class="order-card"><div class="order-card-head"><div><p class="eyebrow">Order ${order.id}</p><h2>${order.status}</h2></div><strong>${money(order.payable)}</strong></div><p><strong>Preferred delivery:</strong> ${order.deliveryTime}</p><p><strong>Payment:</strong> ${order.paymentLabel}</p><div class="order-items">${order.items.map(item => `<span>${item.name}${["Rings", "Toe Rings"].includes(item.category) ? ` — Size: ${item.selectedSize}` : ""} × ${item.quantity}</span>`).join("")}</div><p class="demo-note">Placed ${order.createdAt}</p></article>`).join("")
+    : `<div class="empty-state"><h2>No orders yet</h2><p>Placed orders will appear here.</p><a class="button" href="shop.html">Shop jewellery</a></div>`;
+  return `<main>${pageHero("Order history", "My orders", "Orders sent through WhatsApp are not saved in this browser.")}<section class="content-narrow">${cards}</section></main>`;
+}
+
+const renderers = { home: homePage, shop: shopPage, collections: collectionsPage, product: productPage, cart: cartPage, checkout: checkoutPage, about: aboutPage, contact: contactPage, delivery: deliveryPage, faq: faqPage, returns: returnsPage, privacy: privacyPage, orders: ordersPage };
 app.innerHTML = `${header()}${(renderers[page] || homePage)()}${footer()}`;
 updateCartCount();
 
@@ -404,36 +435,54 @@ document.getElementById("checkout-form")?.addEventListener("submit", event => {
     : payment === "jazzcash"
       ? "JazzCash (advance)"
       : "Card payment (advance)";
-  const paymentInstruction = payment === "jazzcash"
-    ? "Pay via JazzCash to 03045172547, then send the screenshot to +92 304 5172547 on WhatsApp."
-    : payment === "card"
-      ? "A secure card payment link will be shared before processing. Never send card details in chat."
-      : "Payment will be collected at delivery.";
-  const details = [
+  const order = {
+    id: makeOrderId(),
+    status: "Order placed",
+    items: rows,
+    subtotal,
+    advance,
+    payable,
+    payment,
+    paymentLabel,
+    deliveryTime: form.get("deliveryTime"),
+    customer: {
+      name: form.get("name"),
+      phone: form.get("phone"),
+      email: form.get("email"),
+      address: form.get("address"),
+      city: form.get("city"),
+      postal: form.get("postal") || "Not provided",
+      notes: form.get("notes") || "None"
+    },
+    createdAt: new Intl.DateTimeFormat("en-PK", {
+      dateStyle: "medium",
+      timeStyle: "short"
+    }).format(new Date())
+  };
+  const message = [
     `New order request — ${BUSINESS.name}`,
+    `Order ID: ${order.id}`,
     ...rows.map(item => `• ${item.name}${["Rings", "Toe Rings"].includes(item.category) ? ` — Size: ${item.selectedSize}` : ""} × ${item.quantity} — ${money(item.price * item.quantity)}`),
     `Subtotal: ${money(subtotal)}`,
     advance ? `Advance payment discount (2%): - ${money(advance)}` : "Advance payment discount: Not applicable",
     `Payable: ${money(payable)}`,
     `Payment method: ${paymentLabel}`,
-    `Payment instruction: ${paymentInstruction}`,
+    `Preferred delivery time: ${order.deliveryTime}`,
     "",
-    `Name: ${form.get("name")}`,
-    `Phone: ${form.get("phone")}`,
-    `Email: ${form.get("email")}`,
-    `Address: ${form.get("address")}`,
-    `City: ${form.get("city")}`,
-    `Postal code: ${form.get("postal") || "Not provided"}`,
-    `Delivery notes: ${form.get("notes") || "None"}`
+    `Name: ${order.customer.name}`,
+    `Phone: ${order.customer.phone}`,
+    `Email: ${order.customer.email}`,
+    `Address: ${order.customer.address}`,
+    `City: ${order.customer.city}`,
+    `Postal code: ${order.customer.postal}`,
+    `Delivery notes: ${order.customer.notes}`
   ].join("\n");
-  if (form.get("channel") === "email") {
-    const subject = encodeURIComponent(`Order request — ${BUSINESS.name}`);
-    window.location.href = `mailto:${BUSINESS.email}?subject=${subject}&body=${encodeURIComponent(details)}`;
-    showToast("Email draft prepared. Review it and press Send in your email app.");
-  } else {
-    window.open(`https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(details)}`, "_blank", "noopener");
-    showToast("WhatsApp opened. Review and send your order request there.");
-  }
+  const link = document.createElement("a");
+  link.href = `https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(message)}`;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.click();
+  showToast(`WhatsApp opened. Press Send to submit order ${order.id}.`);
 });
 
 document.querySelectorAll(".newsletter-form").forEach(form => form.addEventListener("submit", event => {
