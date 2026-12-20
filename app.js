@@ -1,8 +1,8 @@
 const DEFAULT_BUSINESS = {
   name: "GEMELLE JEWELRY",
   email: "chillbaji01@gmail.com",
-  phone: "030240158851",
-  whatsapp: "9230240158851",
+  phone: "03240158851",
+  whatsapp: "923240158851",
   tagline: "Timeless grace, crafted for daily elegance.",
   address: "",
   logo: "/gemelle-logo-circle.png",
