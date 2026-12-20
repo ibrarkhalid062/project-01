@@ -7,7 +7,9 @@
   },
   "scripts": {
     "start": "node server.js",
-    "configure:frontend": "node scripts/configure-frontend.js"
+    "configure:frontend": "node scripts/configure-frontend.js",
+    "build:cloudflare": "node scripts/build-cloudflare.js",
+    "dev:cloudflare": "wrangler pages dev dist --port 8788"
   },
   "dependencies": {
     "dotenv": "^16.4.7",
@@ -15,5 +17,8 @@
     "express-rate-limit": "^8.2.1",
     "express-session": "^1.18.2",
     "nodemailer": "^10.6.8"
+  },
+  "devDependencies": {
+    "wrangler": "^4.52.0"
   }
 }

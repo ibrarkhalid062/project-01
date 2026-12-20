@@ -15,11 +15,18 @@ Website name, tagline, logo, contact details, address, and social links are mana
 
 Email order notifications are optional. To enable them, configure valid `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, and `OWNER_EMAIL` values. Orders are still saved if email delivery fails; check the server log for notification errors. For Gmail, use an app password rather than the account password.
 
-## Deploy the complete site on Render
+## Free Cloudflare Pages deployment
 
-The [Render Blueprint](https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2Fibrarkhalid062%2Fproject-01) runs the website and its API on the same origin, so admin sessions work without third-party cookies. Enter a new, long, unique `ADMIN_PASSWORD` in Render's private environment-variable prompt. The blueprint generates `SESSION_SECRET` and mounts persistent storage at `/var/data`. The Starter web service and persistent disk may incur charges.
+GitHub Pages only serves static files. The full admin dashboard needs the Pages Functions API, D1 database, and R2 image storage configured by the Cloudflare deployment.
 
-Do not put passwords or other secrets in GitHub, source files, or chat. GitHub Pages can still host the static storefront, but it cannot run the admin API; use the Render service URL for the working admin page.
+1. Connect this GitHub repository to a Cloudflare Pages project. Use `npm run build:cloudflare` as the build command and `dist` as the output directory.
+2. Create a D1 database named `noor-jewellery` and an R2 bucket named `noor-jewellery-assets`.
+3. Put the created D1 database ID in `wrangler.jsonc`, then apply `migrations/0001_init.sql` with `npx wrangler d1 migrations apply noor-jewellery --remote`.
+4. Bind the D1 database as `DB` and the R2 bucket as `IMAGE_BUCKET` in the Pages project settings.
+5. Add `ADMIN_PASSWORD` as a private Pages environment variable. Use a new, long password; never store it in GitHub or frontend files.
+6. Redeploy. Open the Cloudflare Pages URL followed by `/admin.html`.
+
+The Cloudflare Workers Free plan has daily request limits, D1 has storage/query limits, and R2 has monthly free quotas. Monitor usage; do not enable paid usage if you need to stay at $0. Optional SMTP email notifications are not configured by this Pages backend.
 
 ## Separate frontend and API hosting
 
