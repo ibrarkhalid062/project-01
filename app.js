@@ -12,7 +12,9 @@ const DEFAULT_BUSINESS = {
 };
 const BUSINESS = { ...DEFAULT_BUSINESS };
 const API_BASE_URL = (window.NOOR_CONFIG?.apiBaseUrl || "").replace(/\/+$/, "");
+const isLocalAdminHost = ["localhost", "127.0.0.1"].includes(location.hostname);
 const isGitHubPages = location.hostname.endsWith(".github.io");
+const isStaticGitHubStore = isGitHubPages && !API_BASE_URL;
 const githubPagesBasePath = isGitHubPages
   ? `/${location.pathname.split("/").filter(Boolean)[0] || ""}/`
   : "/";
@@ -263,7 +265,7 @@ function header() {
     <header class="site-header"><div class="nav-wrap">
       <a class="brand" href="index.html" aria-label="${escapeHtml(BUSINESS.name || "Store")} home"><span class="brand-mark">${brandMarkContent()}</span><span class="brand-name"${BUSINESS.name ? "" : " hidden"}>${escapeHtml(BUSINESS.name)}</span></a>
       <button class="mobile-menu" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
-      <nav class="nav-links" aria-label="Main navigation"><a href="shop.html">Shop all</a><a href="collections.html">Collections</a><a href="about.html">Our story</a><a href="delivery.html">Delivery</a><a href="orders.html">My orders</a><a href="contact.html">Contact</a>${isGitHubPages ? "" : '<a href="admin.html">Admin</a>'}</nav>
+      <nav class="nav-links" aria-label="Main navigation"><a href="shop.html">Shop all</a><a href="collections.html">Collections</a><a href="about.html">Our story</a><a href="delivery.html">Delivery</a><a href="orders.html">My orders</a><a href="contact.html">Contact</a>${isLocalAdminHost ? '<a href="admin.html">Admin</a>' : ""}</nav>
       <div class="nav-actions"><a class="account-link" href="contact.html">Need help?</a><a href="cart.html" aria-label="Shopping bag">Bag <span class="cart-count">0</span></a></div>
     </div></header>`;
 }
@@ -271,7 +273,7 @@ function header() {
 function footer() {
   return `<footer class="footer"><div class="footer-inner">
     <div><a class="brand" href="index.html" aria-label="${escapeHtml(BUSINESS.name || "Store")} home"><span class="brand-mark">${brandMarkContent()}</span><span class="brand-name"${BUSINESS.name ? "" : " hidden"}>${escapeHtml(BUSINESS.name)}</span></a><p class="footer-about"${BUSINESS.tagline ? "" : " hidden"}>${escapeHtml(BUSINESS.tagline)}</p></div>
-    <div><h3>Explore</h3><div class="footer-links"><a href="shop.html">Shop all</a><a href="collections.html">Collections</a><a href="about.html">Our story</a><a href="faq.html">FAQs</a>${isGitHubPages ? "" : '<a href="admin.html">Product admin</a>'}</div></div>
+    <div><h3>Explore</h3><div class="footer-links"><a href="shop.html">Shop all</a><a href="collections.html">Collections</a><a href="about.html">Our story</a><a href="faq.html">FAQs</a>${isLocalAdminHost ? '<a href="admin.html">Product admin</a>' : ""}</div></div>
     <div><h3>Customer care</h3><div class="footer-links"><a href="delivery.html">Delivery information</a><a href="returns.html">Returns &amp; exchanges</a><a href="contact.html">Contact us</a><a href="privacy.html">Privacy</a></div></div>
     <div><h3>Contact</h3><p class="newsletter-copy footer-business-address"${BUSINESS.address ? "" : " hidden"}>${escapeHtml(BUSINESS.address)}</p><div class="footer-links footer-contact-links">${footerContactLinks()}</div></div>
   </div><div class="footer-bottom">© ${new Date().getFullYear()} ${escapeHtml(BUSINESS.name)}. All rights reserved.</div></footer>`;
@@ -552,8 +554,8 @@ function adminLoginForm() {
 
 function adminPage() {
   return `<main>
-    ${pageHero("Store management", "Product admin", "Sign in to add products or remove them from your store.")}
-    <section class="content-narrow admin-content" id="admin-content">${adminLoginForm()}</section>
+    ${pageHero("Store management", "Product admin", isLocalAdminHost ? "Manage the store from this laptop. No password is required." : "Sign in to add products or remove them from your store.")}
+    <section class="content-narrow admin-content" id="admin-content">${isLocalAdminHost ? "" : adminLoginForm()}</section>
   </main>`;
 }
 
@@ -724,7 +726,7 @@ function renderAdminPanel(dashboard) {
     <label class="admin-order-status">Status <select data-order-status="${escapeHtml(order.id)}">${["Order placed", "Pending", "Confirmed", "Processing", "Dispatched", "Shipped", "Delivered", "Completed", "Cancelled"].map(status => `<option${order.status === status ? " selected" : ""}>${status}</option>`).join("")}</select></label>
     <button class="remove-item" type="button" data-delete-order="${escapeHtml(order.id)}">Delete order</button>
   </article>`).join("") : `<p>No customer orders have been placed yet.</p>`;
-  content.innerHTML = `<div class="admin-toolbar"><p>Store dashboard</p><button class="button button-outline button-small" id="admin-sign-out" type="button">Logout</button></div>
+  content.innerHTML = `<div class="admin-toolbar"><p>Store dashboard</p>${isLocalAdminHost ? "" : '<button class="button button-outline button-small" id="admin-sign-out" type="button">Logout</button>'}</div>
     <nav class="admin-quick-actions" aria-label="Dashboard quick actions"><a class="button button-small" href="#admin-product-form">Add product</a><a class="button button-outline button-small" href="#admin-orders-section">View orders</a><a class="button button-outline button-small" href="#website-identity">Website identity</a></nav>
     <div class="admin-stats"><article><span>Available products</span><strong>${availableCount}</strong></article><article><span>Total products</span><strong>${dashboard.products.length}</strong></article><article><span>Total orders</span><strong>${dashboard.totalOrders}</strong></article><article><span>Pending orders</span><strong>${dashboard.pendingOrders || 0}</strong></article><article><span>Completed orders</span><strong>${dashboard.completedOrders || 0}</strong></article></div>
     <section class="admin-section admin-recent-orders"><h2>Recent orders</h2>${recentOrders || "<p>No recent orders.</p>"}</section>
@@ -771,7 +773,8 @@ function renderAdminPanel(dashboard) {
   updateRenderedBusinessIdentity(dashboard.settings);
   setupIdentityManager(dashboard.settings);
 
-  document.getElementById("admin-sign-out").addEventListener("click", async () => {
+  const signOutButton = document.getElementById("admin-sign-out");
+  if (signOutButton) signOutButton.addEventListener("click", async () => {
     try {
       await adminRequest("/api/auth/logout", { method: "POST" });
       content.innerHTML = adminLoginForm();
@@ -1128,16 +1131,18 @@ async function refreshCustomerOrders() {
 }
 
 async function initialize() {
-  try {
-    const response = await apiFetch("/api/settings");
-    if (!response.ok) throw new Error("The website identity could not be loaded.");
-    const result = await response.json();
-    updateRenderedBusinessIdentity(result.settings);
-  } catch (error) {
-    console.error("Could not load saved website identity; using the built-in defaults.", error);
+  if (!isStaticGitHubStore) {
+    try {
+      const response = await apiFetch("/api/settings");
+      if (!response.ok) throw new Error("The website identity could not be loaded.");
+      const result = await response.json();
+      updateRenderedBusinessIdentity(result.settings);
+    } catch (error) {
+      console.error("Could not load saved website identity; using the built-in defaults.", error);
+    }
   }
 
-  if (page !== "admin") {
+  if (page !== "admin" && !isStaticGitHubStore) {
     try {
       const response = await apiFetch("/api/products");
       if (!response.ok) throw new Error("The product catalog could not be loaded.");
