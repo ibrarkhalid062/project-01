@@ -196,8 +196,11 @@ function transaction(callback) {
   }
 }
 
-function isAllowedOrigin(origin) {
-  return !origin || allowedOrigins.has(origin);
+function isAllowedOrigin(request) {
+  const origin = request.get("origin");
+  return !origin
+    || allowedOrigins.has(origin)
+    || origin === `${request.protocol}://${request.get("host")}`;
 }
 
 app.set("trust proxy", process.env.NODE_ENV === "production" ? 1 : false);
@@ -208,7 +211,8 @@ app.use((request, response, next) => {
   response.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
   response.setHeader("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'");
   const origin = request.get("origin");
-  if (origin && isAllowedOrigin(origin)) {
+  const trustedOrigin = isAllowedOrigin(request);
+  if (origin && trustedOrigin) {
     response.setHeader("Access-Control-Allow-Origin", origin);
     response.setHeader("Access-Control-Allow-Credentials", "true");
     response.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
@@ -216,7 +220,7 @@ app.use((request, response, next) => {
     response.setHeader("Vary", "Origin");
   }
   if (request.method === "OPTIONS") {
-    if (!isAllowedOrigin(origin)) return response.status(403).end();
+    if (!trustedOrigin) return response.status(403).end();
     return response.status(204).end();
   }
   next();
@@ -243,7 +247,7 @@ app.get(["/", ...[...frontendFiles].map(file => `/${file}`)], (request, response
 });
 
 function requireTrustedOrigin(request, response, next) {
-  if (!isAllowedOrigin(request.get("origin"))) {
+  if (!isAllowedOrigin(request)) {
     return response.status(403).json({ error: "This website is not allowed to access the API." });
   }
   next();

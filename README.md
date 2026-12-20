@@ -15,6 +15,12 @@ Website name, tagline, logo, contact details, address, and social links are mana
 
 Email order notifications are optional. To enable them, configure valid `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, and `OWNER_EMAIL` values. Orders are still saved if email delivery fails; check the server log for notification errors. For Gmail, use an app password rather than the account password.
 
+## Deploy the complete site on Render
+
+The [Render Blueprint](https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2Fibrarkhalid062%2Fproject-01) runs the website and its API on the same origin, so admin sessions work without third-party cookies. Enter a new, long, unique `ADMIN_PASSWORD` in Render's private environment-variable prompt. The blueprint generates `SESSION_SECRET` and mounts persistent storage at `/var/data`. The Starter web service and persistent disk may incur charges.
+
+Do not put passwords or other secrets in GitHub, source files, or chat. GitHub Pages can still host the static storefront, but it cannot run the admin API; use the Render service URL for the working admin page.
+
 ## Separate frontend and API hosting
 
 GitHub Pages serves static files and cannot run this Node.js API. Host this project’s Node server separately on a Node.js host with persistent disk storage. Configure these backend environment variables there:
