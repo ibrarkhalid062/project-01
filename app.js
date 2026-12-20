@@ -1,8 +1,8 @@
 const DEFAULT_BUSINESS = {
   name: "GEMELLE JEWELRY",
   email: "chillbaji01@gmail.com",
-  phone: "03240158851",
-  whatsapp: "923240158851",
+  phone: "030240158851",
+  whatsapp: "9230240158851",
   tagline: "Timeless grace, crafted for daily elegance.",
   address: "",
   logo: "/gemelle-logo-circle.png",
@@ -203,7 +203,7 @@ function footerContactLinks() {
   const phone = BUSINESS.phone ? `<a href="tel:${escapeHtml(BUSINESS.phone.replace(/[^\d+]/g, ""))}">${escapeHtml(BUSINESS.phone)}</a>` : "";
   const email = BUSINESS.email ? `<a href="mailto:${escapeHtml(BUSINESS.email)}">${escapeHtml(BUSINESS.email)}</a>` : "";
   const whatsapp = BUSINESS.whatsapp
-    ? `<a href="https://wa.me/${encodeURIComponent(BUSINESS.whatsapp)}" target="_blank" rel="noopener">WhatsApp customer care</a>`
+    ? `<a href="https://wa.me/${encodeURIComponent(BUSINESS.whatsapp)}" target="_blank" rel="noopener">WhatsApp ${escapeHtml(BUSINESS.phone || "customer care")}</a>`
     : "";
   const instagram = BUSINESS.instagram ? `<a href="${escapeHtml(BUSINESS.instagram)}" target="_blank" rel="noopener">Instagram</a>` : "";
   const facebook = BUSINESS.facebook ? `<a href="${escapeHtml(BUSINESS.facebook)}" target="_blank" rel="noopener">Facebook</a>` : "";
